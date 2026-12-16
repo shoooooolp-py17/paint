@@ -1,3 +1,4 @@
+// File: src/command.c
 // コマンドの解釈と実行
 #include <stdio.h>
 #include <stdlib.h>
@@ -40,6 +41,24 @@ static Result draw_command(const char *command, Canvas *c) {
             return r;
         }
         draw_line(c, p[0], p[1], p[2], p[3]);
+        return DRAWN;
+    }
+    else if (strcmp(s, "rect") == 0) {
+        int p[4];  // p[0]: x0, p[1]: y0, p[2]: x1, p[3]: y1
+        const Result r = read_int_args(p, 4);
+        if (r != DRAWN) {
+            return r;
+        }
+        draw_rect(c, p[0], p[1], p[2], p[3]);
+        return DRAWN;
+    }
+    else if (strcmp(s, "circle") == 0) {
+        int p[3];  // p[0]: x0, p[1]: y0, p[2]: r
+        const Result r = read_int_args(p, 3);
+        if (r != DRAWN) {
+            return r;
+        }
+        draw_circle(c, p[0], p[1], p[2]);
         return DRAWN;
     }
 
