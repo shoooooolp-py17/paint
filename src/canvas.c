@@ -89,3 +89,34 @@ void clear_line(void) {
 void clear_screen(void) {
     printf("\x1b[2J");
 }
+
+void draw_rect(Canvas *c, const int x0, const int y0, const int x1, const int y1) {
+    draw_line(c, x0, y0, x1, y0);
+    draw_line(c, x1, y0, x1, y1);
+    draw_line(c, x1, y1, x0, y1);
+    draw_line(c, x0, y1, x0, y0);
+}
+
+void draw_circle(Canvas *c, const int x0, const int y0, const int r) {
+    if (r < 0) {
+        return;
+    }
+
+    const int low  = (r > 0) ? (2 * r - 1) * (2 * r - 1) : 0;
+    const int high = (2 * r + 1) * (2 * r + 1);
+
+    for (int x = x0 - r; x <= x0 + r; x++) {
+        for (int y = y0 - r; y <= y0 + r; y++) {
+            // キャンバスの範囲内のみ書き込む（既存の draw_line 内の条件式・メンバ名に合わせる）
+            if (x >= 0 && x < c->width && y >= 0 && y < c->height) {
+                const int dx = x - x0;
+                const int dy = y - y0;
+                const int d4 = 4 * (dx * dx + dy * dy);
+                if (low <= d4 && d4 < high) {
+                    c->canvas[x][y] = c->pen;
+                }
+            }
+        }
+    }
+}
+
