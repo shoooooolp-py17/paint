@@ -27,31 +27,75 @@ History *init_history(void) {
 }
 
 void free_history(History *his) {
-    // TODO: すべての要素を解放してから、his を解放する
+    Command *p = his->begin;
+    while(p != NULL){
+        Command *next = p->next;
+        free(p);
+        p=next;
+    }
     free(his);
 }
 
 int push_history(History *his, const char *command) {
-    // TODO: 要素を確保して、リストの末尾に追加する
-    (void)his;
-    (void)command;
+    Command*q =malloc(sizeof(Command));
+    if (q==NULL){
+        return 0;
+    }
+    strncpy(q->str, command, COMMAND_LEN - 1);
+    q->str[COMMAND_LEN -1]='\0';
+    q->next=NULL;
+
+    if (his->begin == NULL){
+        his->begin= q;
+    return 1;
+    }
+
+    Command *p=his->begin;
+    while (p->next !=NULL){
+        p=p->next;
+    }
+    p->next = q;
     return 1;
 }
+    
 
 void pop_history(History *his) {
-    // TODO: リストの末尾の要素を削除する
-    (void)his;
+    
+    if (his->begin == NULL) {
+        return;
+    }
+    if (his->begin->next == NULL) {
+        free(his->begin);
+        his->begin = NULL;
+        return;
+    }
+
+    Command *p = his->begin;
+    while (p->next->next != NULL) {
+        p = p->next;
+    }
+    free(p->next);
+    p->next = NULL;
+
 }
 
 size_t count_history(const History *his) {
-    // TODO: リストをたどって、要素の数を数える
-    (void)his;
-    return 0;
+    size_t n = 0;
+    for (const Command *p = his->begin; p != NULL; p = p->next) {
+        n++;
+    }
+    return n;
 }
 
 const char *get_history(const History *his, size_t i) {
-    // TODO: 先頭から i 回進んだ要素の文字列を返す
-    (void)his;
-    (void)i;
-    return NULL;
+     const Command *p = his->begin;
+    while (p != NULL && i > 0) {  // 先頭から i 回進む
+        p = p->next;
+        i--;
+    }
+    if (p == NULL) {
+        return NULL;
+    }
+    return p->str;
 }
+
